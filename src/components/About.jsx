@@ -13,7 +13,7 @@ export default function About() {
       </ol>
 
       <h2>Privacy</h2>
-      <p>FraudLens does not store your messages. Messages are sent to Google Gemini for analysis; don't submit passwords or full card numbers.</p>
+      <p>FraudLens does not store your messages or screenshots. They are sent to Google Gemini only for analysis. Do not submit passwords, PINs or full card numbers.</p>
 
       <h2>Disclaimer</h2>
       <p>FraudLens is an AI second opinion and can be wrong. Always verify using official numbers. Never share OTPs, PINs or codes with anyone.</p>

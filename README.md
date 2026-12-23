@@ -10,11 +10,7 @@ No database, no login. FraudLens does not store your messages. Messages are sent
 1. Install Node.js 18+ and the Vercel CLI: `npm i -g vercel`
 2. Install dependencies: `npm install`
 3. Get a Gemini API key at https://aistudio.google.com/apikey
-4. Create your env file:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Fill in:
+4. Create a file named `.env.local` in the project root with `GEMINI_API_KEY`, `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`:
    ```
    GEMINI_API_KEY=your-key
    GEMINI_MODEL=your-model-name

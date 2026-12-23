@@ -46,6 +46,7 @@ export default function CheckMessage() {
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 504) throw new Error(data.error || 'This is taking too long. Please try again, or paste the text instead of a screenshot.');
       if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
       setResult(data);
       setTimeout(() => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth' }), 50);

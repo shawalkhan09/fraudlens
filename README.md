@@ -18,7 +18,9 @@ No database, no login. FraudLens does not store your messages. Messages are sent
    ```
    GEMINI_API_KEY=your-key
    GEMINI_MODEL=your-model-name
+   GEMINI_FALLBACK_MODEL=optional-backup-model
    ```
+   `GEMINI_FALLBACK_MODEL` is optional: if the main model is overloaded (HTTP 500/503) after 2 retries, FraudLens tries this model once. Requests give up after about 20 seconds.
    These are read **only** inside `/api` (never `VITE_` prefixed, never sent to the browser). `.env` and `.env.local` are git-ignored.
 
 ## Run locally

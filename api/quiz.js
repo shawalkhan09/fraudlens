@@ -1,5 +1,5 @@
 import { Type } from '@google/genai';
-import { getClient, getModel } from './_gemini.js';
+import { generateWithRetry } from './_gemini.js';
 import { QUIZ_SYSTEM_PROMPT } from './prompts/quiz.js';
 import { QUIZ_FALLBACK } from './quiz-fallback.js';
 
@@ -22,9 +22,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
   try {
-    const ai = getClient();
-    const response = await ai.models.generateContent({
-      model: getModel(),
+    const response = await generateWithRetry({
       contents: 'Create the quiz now.',
       config: {
         systemInstruction: QUIZ_SYSTEM_PROMPT,

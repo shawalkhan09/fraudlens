@@ -1,5 +1,5 @@
 import { Type } from '@google/genai';
-import { getClient, getModel, isRateLimit, isModelMissing } from './_gemini.js';
+import { generateWithRetry, isUnavailable, isTimeout, isRateLimit, isModelMissing, logRequestConfig, logGeminiError } from './_gemini.js';
 import { ANALYZE_SYSTEM_PROMPT } from './prompts/analyze.js';
 
 const MAX_TEXT = 2000;
@@ -33,6 +33,7 @@ function bad(res, msg) {
 }
 
 export default async function handler(req, res) {
+  logRequestConfig();
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
@@ -68,9 +69,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const ai = getClient();
-    const response = await ai.models.generateContent({
-      model: getModel(),
+    const response = await generateWithRetry({
       contents: [{ role: 'user', parts }],
       config: {
         systemInstruction: ANALYZE_SYSTEM_PROMPT,
@@ -83,9 +82,15 @@ export default async function handler(req, res) {
     result.risk_score = Math.max(0, Math.min(100, Math.round(Number(result.risk_score) || 0)));
     return res.status(200).json(result);
   } catch (err) {
-    console.error('analyze failed:', err?.status || '', err?.name || '', isModelMissing(err) ? 'GEMINI_MODEL is not set' : '');
+    logGeminiError('analyze', err);
     if (isModelMissing(err)) {
       return res.status(500).json({ error: 'Server configuration error: the AI model is not configured (GEMINI_MODEL is missing).' });
+    }
+    if (isTimeout(err)) {
+      return res.status(504).json({ error: 'This is taking too long. Please try again, or paste the text instead of a screenshot.' });
+    }
+    if (isUnavailable(err)) {
+      return res.status(503).json({ error: 'The AI service is busy right now. Please try again in a minute.' });
     }
     if (isRateLimit(err)) {
       return res.status(429).json({ error: 'Too many checks right now, please try again in a minute.' });
